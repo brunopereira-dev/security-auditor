@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540" role="img" aria-labelledby="title desc">
+  <title id="title">How security-auditor works</title>
+  <desc id="desc">Two flows run inside a read-only subagent. audit-pc: you call it, a script collects about 30 sections with secrets redacted, saves a local snapshot, diffs it against the last run, the agent assesses each control and returns a report with findings and changes. evaluate-installable: you name a tool, the agent identifies it and checks for typosquatting, checks hash and signature for local files, researches CVEs and reputation, and returns Approve, Approve with conditions or Reject.</desc>
+  <style>
+    .t { font-family: 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .name { font-size: 15px; font-weight: 700; fill: #e8edf6; text-anchor: middle; }
+    .sub { font-size: 12.5px; fill: #8fa3bf; text-anchor: middle; }
+    .gate { font-size: 11.5px; fill: #7fd8b5; text-anchor: middle; }
+    .lane { font-size: 12.5px; fill: #8fa3bf; letter-spacing: 1.5px; }
+    .lane b { fill: #e8edf6; font-weight: 700; }
+    .node { fill: #1f2a3f; stroke: #8fa3bf; stroke-width: 2; }
+    .ico { fill: none; stroke: url(#em); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .icof { fill: url(#em); }
+    .pill { font-size: 13px; font-weight: 700; text-anchor: middle; }
+    .foot { font-size: 13px; fill: #8fa3bf; }
+    @media (prefers-reduced-motion: reduce) { .motion { display: none; } }
+  </style>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e1117"/><stop offset="1" stop-color="#1a2030"/></linearGradient>
+    <linearGradient id="em" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#059669"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#6ee7b7" stop-opacity="0.9"/><stop offset="1" stop-color="#6ee7b7" stop-opacity="0"/></radialGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8fa3bf"/></marker>
+  </defs>
+
+  <rect width="1280" height="540" rx="24" fill="url(#bg)"/>
+  <g stroke="#ffffff" stroke-opacity="0.04">
+    <path d="M0 90H1280M0 180H1280M0 270H1280M0 360H1280M0 450H1280"/>
+    <path d="M160 0V540M320 0V540M480 0V540M640 0V540M800 0V540M960 0V540M1120 0V540"/>
+  </g>
+
+  <!-- ===================== LANE 1: audit-pc ===================== -->
+  <text class="t lane" x="60" y="44"><tspan font-weight="700" fill="#e8edf6">/audit-pc</tspan>  ·  ON DEMAND</text>
+  <path d="M90 140H1150" stroke="#6ee7b7" stroke-opacity="0.35" stroke-width="2"/>
+
+  <g class="t">
+    <g transform="translate(390 140)"><path d="M0 -11L11 0L0 11L-11 0Z" fill="#059669" fill-opacity="0.25" stroke="#6ee7b7" stroke-width="1.5"><animate attributeName="fill-opacity" dur="8s" repeatCount="indefinite" keyTimes="0;0.269;0.289;0.95;1" values="0.25;0.25;1;1;0.25"/></path><text class="gate" y="-20">redacted</text></g>
+    <g transform="translate(590 140)"><path d="M0 -11L11 0L0 11L-11 0Z" fill="#059669" fill-opacity="0.25" stroke="#6ee7b7" stroke-width="1.5"><animate attributeName="fill-opacity" dur="8s" repeatCount="indefinite" keyTimes="0;0.448;0.468;0.95;1" values="0.25;0.25;1;1;0.25"/></path><text class="gate" y="-20">baseline</text></g>
+    <g transform="translate(1020 140)"><path d="M0 -11L11 0L0 11L-11 0Z" fill="#059669" fill-opacity="0.25" stroke="#6ee7b7" stroke-width="1.5"><animate attributeName="fill-opacity" dur="8s" repeatCount="indefinite" keyTimes="0;0.833;0.853;0.95;1" values="0.25;0.25;1;1;0.25"/></path><text class="gate" y="-20">severity</text></g>
+  </g>
+
+  <g class="t">
+    <!-- you -->
+    <g transform="translate(90 140)"><circle r="34" class="node"/>
+      <circle cy="-9" r="8" class="ico"/><path d="M-15 16 C-15 2 15 2 15 16" class="ico"/>
+      <text class="name" y="58">You</text><text class="sub" y="76">on demand</text></g>
+    <!-- collect: terminal -->
+    <g transform="translate(290 140)"><circle r="34" class="node"/>
+      <rect x="-16" y="-13" width="32" height="26" rx="4" class="ico"/><path d="M-9 -4 L-3 1 L-9 6 M0 6 H8" class="ico" stroke-width="2.5"/>
+      <text class="name" y="58">Collect</text><text class="sub" y="76">~30 sections</text></g>
+    <!-- snapshot: document -->
+    <g transform="translate(490 140)"><circle r="34" class="node"/>
+      <path d="M-11 -16 H4 L11 -9 V16 H-11 Z" class="ico"/><path d="M4 -16 V-9 H11 M-5 -1 H5 M-5 6 H5" class="ico" stroke-width="2.5"/>
+      <text class="name" y="58">Snapshot</text><text class="sub" y="76">stays local</text></g>
+    <!-- diff: swap arrows -->
+    <g transform="translate(690 140)"><circle r="34" class="node"/>
+      <path d="M-14 -7 H12 M6 -13 L12 -7 L6 -1 M14 7 H-12 M-6 1 L-12 7 L-6 13" class="ico"/>
+      <text class="name" y="58">Diff</text><text class="sub" y="76">vs last run</text></g>
+    <!-- assess: shield check -->
+    <g transform="translate(890 140)"><circle r="34" class="node"/>
+      <path d="M0 -20 L16 -14 L16 1 C16 12 9 18 0 22 C-9 18 -16 12 -16 1 L-16 -14 Z" class="icof"/>
+      <path d="M-7 1 L-2 6 L8 -5" fill="none" stroke="#1f2a3f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text class="name" y="58">Assess</text><text class="sub" y="76">every control</text></g>
+    <!-- report: clipboard -->
+    <g transform="translate(1150 140)"><circle r="34" fill="#1f2a3f" stroke="url(#em)" stroke-width="3"/>
+      <rect x="-12" y="-13" width="24" height="29" rx="3" class="ico"/><rect x="-6" y="-17" width="12" height="7" rx="2" class="icof"/>
+      <path d="M-6 -1 H6 M-6 6 H6" class="ico" stroke-width="2.5"/>
+      <text class="name" y="58">Report</text><text class="sub" y="76">findings · changes</text></g>
+  </g>
+
+  <g class="motion">
+    <circle r="16" fill="url(#glow)"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.95;1" calcMode="linear" path="M90 140H1150"/></circle>
+    <circle r="4" fill="#ecfdf5"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.95;1" calcMode="linear" path="M90 140H1150"/></circle>
+  </g>
+
+  <path d="M60 262H1220" stroke="#8fa3bf" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="4 6"/>
+
+  <!-- ===================== LANE 2: evaluate-installable ===================== -->
+  <text class="t lane" x="60" y="304"><tspan font-weight="700" fill="#e8edf6">/evaluate-installable</tspan>  ·  BEFORE YOU INSTALL</text>
+  <path d="M90 400H890" stroke="#6ee7b7" stroke-opacity="0.35" stroke-width="2"/>
+
+  <!-- verdict branches -->
+  <g fill="none" stroke-width="2" stroke-opacity="0.55">
+    <path d="M924 400 C990 400 1000 352 1062 352" stroke="#34d399"/>
+    <path d="M924 400 H1062" stroke="#fbbf24"/>
+    <path d="M924 400 C990 400 1000 448 1062 448" stroke="#f87171"/>
+  </g>
+
+  <g class="t">
+    <g transform="translate(390 400)"><path d="M0 -11L11 0L0 11L-11 0Z" fill="#059669" fill-opacity="0.25" stroke="#6ee7b7" stroke-width="1.5"><animate attributeName="fill-opacity" dur="8s" repeatCount="indefinite" keyTimes="0;0.356;0.376;0.95;1" values="0.25;0.25;1;1;0.25"/></path><text class="gate" y="-20">typosquat check</text></g>
+    <g transform="translate(590 400)"><path d="M0 -11L11 0L0 11L-11 0Z" fill="#059669" fill-opacity="0.25" stroke="#6ee7b7" stroke-width="1.5"><animate attributeName="fill-opacity" dur="8s" repeatCount="indefinite" keyTimes="0;0.594;0.614;0.95;1" values="0.25;0.25;1;1;0.25"/></path><text class="gate" y="-20">checksum</text></g>
+    <g transform="translate(790 400)"><path d="M0 -11L11 0L0 11L-11 0Z" fill="#059669" fill-opacity="0.25" stroke="#6ee7b7" stroke-width="1.5"><animate attributeName="fill-opacity" dur="8s" repeatCount="indefinite" keyTimes="0;0.831;0.851;0.95;1" values="0.25;0.25;1;1;0.25"/></path><text class="gate" y="-20">red flags</text></g>
+  </g>
+
+  <g class="t">
+    <!-- you -->
+    <g transform="translate(90 400)"><circle r="34" class="node"/>
+      <circle cy="-9" r="8" class="ico"/><path d="M-15 16 C-15 2 15 2 15 16" class="ico"/>
+      <text class="name" y="58">You</text><text class="sub" y="76">name · URL · file</text></g>
+    <!-- identify: magnifier -->
+    <g transform="translate(290 400)"><circle r="34" class="node"/>
+      <circle cx="-4" cy="-4" r="10" class="ico"/><path d="M4 4 L14 14" class="ico" stroke-width="4"/>
+      <text class="name" y="58">Identify</text><text class="sub" y="76">vendor · version</text></g>
+    <!-- inspect: hash -->
+    <g transform="translate(490 400)"><circle r="34" class="node"/>
+      <path d="M-4 -14 L-8 14 M8 -14 L4 14 M-13 -5 H13 M-14 5 H12" class="ico"/>
+      <text class="name" y="58">Inspect</text><text class="sub" y="76">hash · signature</text></g>
+    <!-- research: globe -->
+    <g transform="translate(690 400)"><circle r="34" class="node"/>
+      <circle r="15" class="ico"/><ellipse rx="6" ry="15" class="ico" stroke-width="2.5"/><path d="M-15 0 H15" class="ico" stroke-width="2.5"/>
+      <text class="name" y="58">Research</text><text class="sub" y="76">CVEs · reputation</text></g>
+    <!-- verdict: scale -->
+    <g transform="translate(890 400)"><circle r="34" fill="#1f2a3f" stroke="url(#em)" stroke-width="3"/>
+      <path d="M0 -15 V14 M-9 14 H9 M-15 -9 H15" class="ico" stroke-width="2.5"/>
+      <path d="M-15 -9 L-20 3 H-10 Z M15 -9 L10 3 H20 Z" class="ico" stroke-width="2"/>
+      <text class="name" y="58">Verdict</text><text class="sub" y="76">with evidence</text></g>
+
+    <!-- outcomes -->
+    <g transform="translate(1140 352)"><rect x="-78" y="-16" width="156" height="32" rx="16" fill="#34d399" fill-opacity="0.12" stroke="#34d399"/><text class="pill" y="5" fill="#6ee7b7">Approve</text></g>
+    <g transform="translate(1140 400)"><rect x="-78" y="-16" width="156" height="32" rx="16" fill="#fbbf24" fill-opacity="0.12" stroke="#fbbf24"/><text class="pill" y="5" fill="#fde68a">With conditions</text></g>
+    <g transform="translate(1140 448)"><rect x="-78" y="-16" width="156" height="32" rx="16" fill="#f87171" fill-opacity="0.12" stroke="#f87171"/><text class="pill" y="5" fill="#fecaca">Reject</text></g>
+  </g>
+
+  <g class="motion">
+    <circle r="16" fill="url(#glow)"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.95;1" calcMode="linear" path="M90 400H890"/></circle>
+    <circle r="4" fill="#ecfdf5"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.95;1" calcMode="linear" path="M90 400H890"/></circle>
+  </g>
+
+  <!-- footer -->
+  <g class="t" transform="translate(60 512)">
+    <rect x="0" y="-11" width="14" height="11" rx="2" fill="none" stroke="#6ee7b7" stroke-width="2"/><path d="M3 -11 V-15 A4 4 0 0 1 11 -15 V-11" fill="none" stroke="#6ee7b7" stroke-width="2"/>
+    <text class="foot" x="26" y="-1">Both flows run in a read-only subagent: no write or edit tools, nothing is installed, changed or uploaded.</text>
+  </g>
+</svg>
