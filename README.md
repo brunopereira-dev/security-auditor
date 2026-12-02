@@ -143,32 +143,51 @@ Changes since 2026-11-24: 2 added, 1 removed, 3 changed
 
 Both skills run inside a dedicated subagent that has **no write or edit tools**. Collection is done by deterministic PowerShell scripts, so results are reproducible and diffable; judgment is left to the model.
 
-```mermaid
-flowchart LR
-    U([You]) -->|/security-auditor:audit-pc| A
+**`audit-pc`**
 
-    subgraph A[security-auditor subagent · read-only]
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Segoe UI, Helvetica, Arial, sans-serif','fontSize':'15px','lineColor':'#64748b','edgeLabelBackground':'#f1f5f9'}}}%%
+flowchart LR
+    U(["👤 You"]):::user -- "/audit-pc" --> C
+
+    subgraph AG ["🛡️ read-only subagent"]
         direction LR
-        C[collect.ps1<br/>~30 sections<br/>secrets masked] --> S[(snapshot.json<br/>%LOCALAPPDATA%)]
-        S --> D[compare.ps1<br/>diff vs previous]
-        D --> J[Assess against<br/>controls.md]
+        C["⚙️ Collect"]:::script --> S[("📄 Snapshot")]:::data
+        S --> D["🔁 Diff"]:::script
+        D --> J["🧠 Assess"]:::ai
     end
 
-    J --> R[/Report<br/>findings + changes<br/>+ suggested commands/]
-    R --> U
+    J --> R["📋 Report"]:::out
+
+    classDef user   fill:#1e293b,stroke:#1e293b,color:#f8fafc
+    classDef script fill:#dbeafe,stroke:#3b82f6,color:#1e3a8a,stroke-width:2px
+    classDef data   fill:#fef3c7,stroke:#f59e0b,color:#78350f,stroke-width:2px
+    classDef ai     fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95,stroke-width:2px
+    classDef out    fill:#d1fae5,stroke:#10b981,color:#064e3b,stroke-width:2px
+    style AG fill:#f8fafc,stroke:#94a3b8,stroke-dasharray:6 4,color:#334155
 ```
 
+**`evaluate-installable`**
+
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Segoe UI, Helvetica, Arial, sans-serif','fontSize':'15px','lineColor':'#64748b','edgeLabelBackground':'#f1f5f9'}}}%%
 flowchart LR
-    U([You]) -->|/security-auditor:evaluate-installable X| I[Identify target<br/>type, vendor, version<br/>typosquatting check]
-    I --> F{Local file?}
-    F -->|yes| M[Hash · signature<br/>Zone.Identifier]
-    F -->|no| W
-    M --> W[Research<br/>vendor, CVEs, OSV,<br/>incidents, permissions]
-    W --> V{Verdict}
-    V --> A1[✅ Approve]
-    V --> A2[⚠️ Approve with conditions]
-    V --> A3[⛔ Reject]
+    U(["👤 You"]):::user -- "/evaluate-installable" --> I["🔎 Identify"]:::step
+    I --> F{"Local file?"}:::decision
+    F -- yes --> M["🔏 Hash + signature"]:::step
+    F -- no --> W
+    M --> W["🌐 Research"]:::step
+    W --> V{"Verdict"}:::decision
+    V --> A1["✅ Approve"]:::ok
+    V --> A2["⚠️ With conditions"]:::warn
+    V --> A3["⛔ Reject"]:::bad
+
+    classDef user     fill:#1e293b,stroke:#1e293b,color:#f8fafc
+    classDef step     fill:#dbeafe,stroke:#3b82f6,color:#1e3a8a,stroke-width:2px
+    classDef decision fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-width:2px
+    classDef ok       fill:#d1fae5,stroke:#10b981,color:#064e3b,stroke-width:2px
+    classDef warn     fill:#fef3c7,stroke:#f59e0b,color:#78350f,stroke-width:2px
+    classDef bad      fill:#fee2e2,stroke:#ef4444,color:#7f1d1d,stroke-width:2px
 ```
 
 ### What it never does
