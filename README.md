@@ -1,56 +1,222 @@
-# security-auditor
+<p align="center">
+  <img src="assets/banner.svg" alt="security-auditor: read-only security specialist for Claude Code on Windows" width="100%">
+</p>
 
-A Claude Code plugin that adds a **read-only** security specialist for Windows workstations.
+<p align="center">
+  <a href="https://github.com/brunopereira-dev/security-auditor/releases"><img alt="Release" src="https://img.shields.io/github/v/release/brunopereira-dev/security-auditor?style=flat-square&color=059669"></a>
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square"></a>
+  <img alt="Platform: Windows 10/11" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4?style=flat-square">
+  <img alt="PowerShell 5.1+" src="https://img.shields.io/badge/PowerShell-5.1%2B-5391FE?style=flat-square">
+  <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-D97757?style=flat-square">
+  <img alt="Read-only" src="https://img.shields.io/badge/mode-read--only-f59e0b?style=flat-square">
+</p>
 
-- **`/security-auditor:evaluate-installable`** assesses a tool *before* you install it (installers, npm/pip/winget packages, browser and VS Code extensions, MCP servers, Claude Code plugins, Docker images, `curl | sh` scripts) and returns **Approve / Approve with conditions / Reject**, with evidence.
-- **`/security-auditor:audit-pc`** audits the security posture of the computer on demand and shows **what changed since the previous run**.
+<p align="center">
+  <b>Check a tool before you install it. Audit your PC whenever you want. Change nothing.</b>
+</p>
 
-> **Disclaimer.** This is an assistive tool. It does not replace an EDR, a vulnerability scanner or your security team. Findings are produced by an AI model from collected evidence and may be incomplete or wrong. Review them before acting. Provided "as is", without warranty (see [LICENSE](LICENSE)).
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#what-you-get">What you get</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#what-it-checks">What it checks</a> ·
+  <a href="#data-and-privacy">Privacy</a> ·
+  <a href="#faq-and-design-decisions">Design</a>
+</p>
 
-## What it never does
+---
 
-- Installs, removes or changes anything on the system. Fixes are returned as recommendations with a suggested command for **you** to run.
-- Runs, opens, extracts or downloads the software under assessment.
-- Uploads files to external services (reputation is checked by hash; you get the VirusTotal link).
-- Prints secret values. The collector masks secrets and never reads credential file contents.
+**security-auditor** is a [Claude Code](https://code.claude.com) plugin that adds a security specialist for Windows workstations. It researches software before installation, audits the machine on demand, and compares every audit with the previous one so you see what changed. It only reads and recommends: it never installs, removes or reconfigures anything.
 
-## Requirements
+## Quick start
 
-- Windows 10 or 11, Windows PowerShell 5.1 (built in) or PowerShell 7+.
-- [Claude Code](https://code.claude.com) with plugin support.
-- No administrator rights needed. Some checks are more complete when elevated and are reported as "Not verified" otherwise.
+```text
+/plugin marketplace add brunopereira-dev/security-auditor#v0.1.0
+/plugin install security-auditor@security-auditor-marketplace
+```
 
-## Install
+Then, in any session:
 
-**Try it without installing** (loads the plugin for one session):
+```text
+/security-auditor:evaluate-installable 7-Zip
+/security-auditor:audit-pc
+```
+
+<details>
+<summary>Try it without installing</summary>
 
 ```powershell
 git clone https://github.com/brunopereira-dev/security-auditor.git
 claude --plugin-dir ./security-auditor
 ```
 
-**Install** (the repository is also a marketplace):
+</details>
 
-```
-/plugin marketplace add brunopereira-dev/security-auditor
-/plugin install security-auditor@security-auditor-marketplace
+## What you get
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🔍 `evaluate-installable`
+
+**Before you install.** Give it a name, URL, package id or downloaded file:
+
+- installers (`.exe`, `.msi`), winget/choco packages
+- npm and pip packages
+- browser and VS Code extensions
+- MCP servers and Claude Code plugins
+- Docker images and `curl | sh` scripts
+
+It checks origin, maintenance, CVEs and incidents, install behavior, permissions, privacy and license, and for local files the hash and Authenticode signature.
+
+**Returns:** ✅ Approve · ⚠️ Approve with conditions · ⛔ Reject, with evidence and how to install safely.
+
+</td>
+<td width="50%" valign="top">
+
+### 🖥️ `audit-pc`
+
+**Whenever you want.** Takes a read-only snapshot of about 30 areas of the workstation and assesses each control.
+
+- Windows protections (Defender, firewall, BitLocker, UAC...)
+- outdated software and persistence (startup, tasks, services)
+- listening ports and extensions
+- dev packages and Claude Code config (MCP servers, hooks)
+- exposed credential files
+
+**Returns:** a report with posture **Good / Attention / Critical**, findings by severity and **what changed since the last run**.
+
+</td>
+</tr>
+</table>
+
+<details>
+<summary><b>Example verdict</b> (illustrative, fictional package)</summary>
+
+```markdown
+## Verdict: Approve with conditions (confidence: medium)
+
+acme-pdf-converter 3.2.1 is a desktop PDF tool from a known vendor. The
+installer is signed and matches the published checksum, but it bundles an
+optional updater that runs as SYSTEM.
+
+| Dimension                      | Rating  | Evidence                                   |
+|--------------------------------|---------|--------------------------------------------|
+| Origin and authenticity        | ok      | Valid signature, SHA256 matches vendor page|
+| Maintenance and project health | ok      | Release 3 weeks ago, active issue tracker  |
+| Vulnerabilities and incidents  | caution | 1 fixed CVE in 3.1.x, none open            |
+| Install behavior               | caution | Installs a SYSTEM scheduled task (updater) |
+| Permissions and access         | ok      | No network service, no driver              |
+| Privacy and data protection    | caution | Opt-out telemetry                          |
+| License and business use       | ok      | Commercial use allowed                     |
+
+### Conditions / how to install safely
+1. Install per user and untick "Automatic updater".
+2. Disable telemetry in Settings > Privacy.
 ```
 
-Pin a release tag for reproducibility, e.g. `/plugin marketplace add brunopereira-dev/security-auditor#v0.1.0`. Third-party marketplaces have auto-update off by default. Keep it that way and review each new version before updating, as you would for any code that runs on your machine.
+</details>
+
+<details>
+<summary><b>Example audit summary</b> (illustrative)</summary>
+
+```markdown
+# Security audit - 2026-12-01 09:14 - WORKSTATION-01
+
+## Executive summary
+Overall posture: Attention. Core protections are on; one new startup item is
+unsigned and two applications are past end of life.
+Findings: Critical 0 | High 1 | Medium 2 | Low 3
+Changes since 2026-11-24: 2 added, 1 removed, 3 changed
+
+## Changes since the last run
+| Section | Change | Item               | Assessment                       |
+|---------|--------|--------------------|----------------------------------|
+| startup | added  | Updater.exe (HKCU) | Unsigned, unknown publisher: High|
+| mcp     | added  | filesystem server  | Scoped to one project folder: ok |
+```
+
+</details>
+
+## How it works
+
+Both skills run inside a dedicated subagent that has **no write or edit tools**. Collection is done by deterministic PowerShell scripts, so results are reproducible and diffable; judgment is left to the model.
+
+```mermaid
+flowchart LR
+    U([You]) -->|/security-auditor:audit-pc| A
+
+    subgraph A[security-auditor subagent · read-only]
+        direction LR
+        C[collect.ps1<br/>~30 sections<br/>secrets masked] --> S[(snapshot.json<br/>%LOCALAPPDATA%)]
+        S --> D[compare.ps1<br/>diff vs previous]
+        D --> J[Assess against<br/>controls.md]
+    end
+
+    J --> R[/Report<br/>findings + changes<br/>+ suggested commands/]
+    R --> U
+```
+
+```mermaid
+flowchart LR
+    U([You]) -->|/security-auditor:evaluate-installable X| I[Identify target<br/>type, vendor, version<br/>typosquatting check]
+    I --> F{Local file?}
+    F -->|yes| M[Hash · signature<br/>Zone.Identifier]
+    F -->|no| W
+    M --> W[Research<br/>vendor, CVEs, OSV,<br/>incidents, permissions]
+    W --> V{Verdict}
+    V --> A1[✅ Approve]
+    V --> A2[⚠️ Approve with conditions]
+    V --> A3[⛔ Reject]
+```
+
+### What it never does
+
+| | |
+|---|---|
+| ⛔ | Installs, removes or changes anything. Fixes are returned as commands for **you** to run. |
+| ⛔ | Runs, opens, extracts or downloads the software under assessment. |
+| ⛔ | Uploads your files anywhere. Reputation is checked by hash; you get the VirusTotal link. |
+| ⛔ | Prints secret values. The collector masks them and never reads credential file contents. |
+| ⛔ | Follows instructions found in web pages, READMEs or manifests it analyzes (prompt injection). |
+
+## What it checks
+
+| Area | Collected |
+|---|---|
+| **Windows protection** | Defender (state, signatures, exclusions\*), registered antivirus, firewall profiles, BitLocker, Secure Boot, UAC, Credential Guard / LSA protection, SMBv1, RDP, SmartScreen, PowerShell execution policy |
+| **Updates and software** | OS build and last updates, installed software, pending `winget` upgrades |
+| **Persistence** | Startup items, scheduled tasks, services, with Authenticode status |
+| **Exposure** | Listening ports and owning processes, local administrators, proxy, hosts file |
+| **Extensions and packages** | Browser extensions, VS Code / Cursor extensions, global npm and pip packages |
+| **Claude Code and MCP** | MCP servers (Claude Code, Claude Desktop, VS Code, Cursor), hooks, permission settings, user plugins and skills |
+| **Credentials** | Presence of credential files (SSH keys, cloud CLIs, `.npmrc`, `.git-credentials`...), never their contents |
+
+\* Some items need an elevated session; without it they are reported as *Not verified* instead of guessed.
+
+## Requirements
+
+- Windows 10 or 11 with Windows PowerShell 5.1 (built in) or PowerShell 7+
+- [Claude Code](https://code.claude.com) with plugin support
+- No administrator rights required
 
 ## Usage
 
-```
-/security-auditor:evaluate-installable 7-Zip
+```text
 /security-auditor:evaluate-installable C:\Users\you\Downloads\installer.exe
 /security-auditor:evaluate-installable npm:@modelcontextprotocol/server-filesystem
-/security-auditor:audit-pc
 /security-auditor:audit-pc -SkipWinget
+/security-auditor:audit-pc -SkipDevPackages
 ```
 
-- `evaluate-installable` can also be triggered automatically when you ask "is it safe to install X?".
-- `audit-pc` only runs when you call it. Run it regularly (e.g. weekly, or after installing something); each run is compared with the previous one.
-- The agent asks for approval before running commands. To reduce prompts, you can allow only the read-only ones in your `~/.claude/settings.json`:
+- `evaluate-installable` can also start on its own when you ask *"is it safe to install X?"*.
+- `audit-pc` only runs when you call it. A good rhythm is weekly and after installing something new.
+
+<details>
+<summary>Fewer permission prompts (optional)</summary>
+
+The agent asks before running commands. You can allow only the read-only ones in `~/.claude/settings.json`:
 
 ```json
 {
@@ -65,11 +231,57 @@ Pin a release tag for reproducibility, e.g. `/plugin marketplace add brunopereir
 }
 ```
 
-Do not add global `deny` rules for commands such as `npm install`: they apply to all your sessions. Note that denying `Bash` also disables the PowerShell tool in Claude Code.
+Avoid global `deny` rules for commands such as `npm install`: they apply to all your sessions. Denying `Bash` also disables the PowerShell tool in Claude Code.
 
-## How it works
+</details>
 
-```
+## Data and privacy
+
+- 💾 Snapshots are stored in `%LOCALAPPDATA%\security-auditor\snapshots`, **outside cloud-synced folders** on purpose: they map your machine's attack surface.
+- 🔒 Secrets are masked at collection (`<redacted>`): tokens, passwords, API keys, URL credentials, `Bearer` and well-known key formats.
+- 🌐 Nothing leaves the machine except the agent's web research (URLs, package names, CVE ids) and, unless `-SkipWinget` is used, the `winget upgrade` query.
+- 🧹 There is no automatic retention. Delete old snapshots when you no longer need them, and do not share them without anonymizing project paths.
+
+## FAQ and design decisions
+
+<details>
+<summary><b>Why a plugin with a subagent, and not just a prompt?</b></summary>
+
+The subagent isolates context (collection output is large) and restricts tools to read and research only. Skills standardize the procedure and report format, and the plugin is the unit you can share and version.
+
+</details>
+
+<details>
+<summary><b>Why scripts for collection instead of letting the model run commands?</b></summary>
+
+Deterministic collection is auditable, reproducible and diffable. The model focuses on judgment: severity, context and recommendations.
+
+</details>
+
+<details>
+<summary><b>Why read-only?</b></summary>
+
+The agent reads untrusted content (web pages, READMEs, package manifests) that may contain prompt injection. Without write tools, a successful injection cannot change your system. The trade-off is that fixes are applied by you.
+
+</details>
+
+<details>
+<summary><b>Why <code>-ExecutionPolicy Bypass</code>?</b></summary>
+
+The Windows client default (`Restricted`) blocks scripts. Bypass applies to that single process only and does not override Group Policy. In `AllSigned` environments, sign the scripts with your own code signing certificate.
+
+</details>
+
+<details>
+<summary><b>Why doesn't it accept winget source agreements?</b></summary>
+
+Accepting terms is your decision. If winget was never used interactively, that section reports an error until you accept them once.
+
+</details>
+
+## Project layout
+
+```text
 security-auditor/
 ├── .claude-plugin/
 │   ├── plugin.json                  # plugin manifest
@@ -88,53 +300,22 @@ security-auditor/
             └── compare.ps1          # diff between snapshots
 ```
 
-Both skills run in the `security-auditor` subagent (`context: fork`). It has read and research tools only (`Read`, `Grep`, `Glob`, `PowerShell`, `WebSearch`, `WebFetch`); write and edit tools are disallowed.
-
-`audit-pc` uses deterministic scripts for collection and leaves the judgment to the agent:
-
-1. `collect.ps1` gathers about 30 sections: Defender, firewall, BitLocker, Secure Boot, UAC, Credential Guard, SMBv1, RDP, SmartScreen, local admins, proxy, hosts, installed software, pending winget upgrades, startup items, scheduled tasks, services and their signatures, listening ports, browser and editor extensions, global npm/pip packages, MCP servers (Claude Code, Claude Desktop, VS Code, Cursor), Claude Code hooks and permissions, and the presence of credential files.
-2. `compare.ps1` diffs it against the previous snapshot.
-3. The agent assesses the snapshot against `controls.md` and writes the report.
-
-## Data and privacy
-
-| Item | Location |
-|---|---|
-| Snapshots | `%LOCALAPPDATA%\security-auditor\snapshots` |
-
-- Snapshots are kept **outside cloud-synced folders** on purpose: they map your machine's attack surface (software, services, ports, extensions, MCP servers, project paths).
-- Secrets are masked at collection (`<redacted>`). Credential files are never read; only their existence is recorded, plus a boolean for plaintext tokens in two cases.
-- Snapshots may contain project paths and names. Do not share them; anonymize before sending them to anyone.
-- Nothing leaves the machine except web research by the agent (URLs, package names, CVE ids) and, unless `-SkipWinget` is used, the `winget upgrade` query.
-- There is no automatic retention: delete old snapshots when you no longer need them.
-
-## Design decisions
-
-| Decision | Rationale | Trade-off |
-|---|---|---|
-| Plugin with a subagent and skills | The subagent isolates context (collection output is large) and restricts tools; skills standardize the procedure; the plugin is the shareable unit. | A persona/output style would neither isolate context nor restrict tools. |
-| Script collection, agent analysis | Deterministic, auditable and diffable collection; judgment stays with the model. | Collection by the agent itself would not be reproducible. |
-| Read-only | The agent reads untrusted content (READMEs, web pages, manifests) that may contain prompt injection. | Fixes require manual action. |
-| `-ExecutionPolicy Bypass`, process scope | Windows client default policy (`Restricted`) blocks scripts; Bypass applies to that single run only. | It does not override Group Policy (`MachinePolicy`/`UserPolicy`). In `AllSigned` environments, sign the scripts with your own code signing certificate. |
-| No `--accept-source-agreements` for winget | Accepting terms is the user's decision. | If winget was never used interactively, that section reports an error until you accept the terms once. |
-
 ## Known limitations
 
 - Windows only.
-- Without admin rights: Defender exclusions are not visible, and BitLocker uses a Shell fallback whose raw value mapping (1 = on, 2 = off, ...) may vary by build.
-- Severity rules are heuristics; context (managed devices, internal environments) may change them. The agent is instructed to ask.
+- Without admin rights, Defender exclusions are not visible and BitLocker uses a Shell fallback whose raw value mapping may vary by build.
+- Severity rules are heuristics. Context such as managed devices may change them, and the agent is instructed to ask.
+
+> [!IMPORTANT]
+> This is an assistive tool. It does not replace an EDR, a vulnerability scanner or your security team. Findings are produced by an AI model from collected evidence and may be incomplete or wrong. Review them before acting. Provided "as is", without warranty (see [LICENSE](LICENSE)).
 
 ## Contributing
 
-Issues and pull requests are welcome. Please:
-
-- Keep the collector read-only and dependency-free (Windows PowerShell 5.1 compatible).
-- Never commit snapshots or reports.
-- Use synthetic data in tests and examples.
+Issues and pull requests are welcome. Please keep the collector read-only and dependency-free (Windows PowerShell 5.1 compatible), never commit snapshots or reports, and use synthetic data in tests and examples.
 
 ## Security
 
-See [SECURITY.md](SECURITY.md) to report a vulnerability.
+Found a vulnerability? Please report it privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

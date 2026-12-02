@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+  <title id="title">security-auditor</title>
+  <desc id="desc">Read-only security specialist for Claude Code on Windows: evaluate installables before you install them and audit your workstation on demand.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#14213d"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#059669"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="300" rx="20" fill="url(#bg)"/>
+  <rect width="1200" height="300" rx="20" fill="url(#grid)"/>
+
+  <!-- shield -->
+  <g transform="translate(70 62)">
+    <path d="M88 0 L168 30 V92 C168 140 134 168 88 182 C42 168 8 140 8 92 V30 Z" fill="url(#shield)"/>
+    <path d="M88 14 L154 39 V92 C154 131 126 154 88 166 C50 154 22 131 22 92 V39 Z" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
+    <!-- magnifier -->
+    <circle cx="80" cy="84" r="30" fill="none" stroke="#ffffff" stroke-width="10"/>
+    <path d="M101 105 L126 130" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+    <path d="M66 84 L77 95 L96 73" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <g font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif">
+    <text x="290" y="128" font-size="58" font-weight="700" fill="#f8fafc">security-auditor</text>
+    <text x="292" y="168" font-size="23" fill="#cbd5e1">Read-only security specialist for Claude Code on Windows</text>
+
+    <!-- pills -->
+    <g transform="translate(292 200)">
+      <rect width="290" height="44" rx="22" fill="#ffffff" fill-opacity="0.07" stroke="#34d399" stroke-opacity="0.6"/>
+      <circle cx="24" cy="22" r="6" fill="#34d399"/>
+      <text x="40" y="29" font-size="19" fill="#e2e8f0"><tspan font-family="Consolas, 'Cascadia Mono', Menlo, monospace" fill="#6ee7b7">evaluate-installable</tspan></text>
+    </g>
+    <g transform="translate(598 200)">
+      <rect width="160" height="44" rx="22" fill="#ffffff" fill-opacity="0.07" stroke="#60a5fa" stroke-opacity="0.6"/>
+      <circle cx="24" cy="22" r="6" fill="#60a5fa"/>
+      <text x="40" y="29" font-size="19" fill="#e2e8f0"><tspan font-family="Consolas, 'Cascadia Mono', Menlo, monospace" fill="#93c5fd">audit-pc</tspan></text>
+    </g>
+    <g transform="translate(774 200)">
+      <rect width="178" height="44" rx="22" fill="#ffffff" fill-opacity="0.07" stroke="#fbbf24" stroke-opacity="0.6"/>
+      <circle cx="24" cy="22" r="6" fill="#fbbf24"/>
+      <text x="40" y="29" font-size="19" fill="#fde68a">never writes</text>
+    </g>
+  </g>
+</svg>
