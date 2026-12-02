@@ -1,0 +1,13 @@
+{
+  "name": "security-auditor-marketplace",
+  "owner": {
+    "name": "Bruno Pereira"
+  },
+  "plugins": [
+    {
+      "name": "security-auditor",
+      "source": "./",
+      "description": "Pre-installation assessment and on-demand security audit for Windows workstations (read-only)."
+    }
+  ]
+}

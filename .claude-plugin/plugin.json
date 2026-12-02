@@ -1,0 +1,12 @@
+{
+  "name": "security-auditor",
+  "description": "Read-only Windows workstation security specialist: assesses tools before installation and audits the computer's security posture on demand, with a diff against the previous run.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Bruno Pereira"
+  },
+  "homepage": "https://github.com/brunopereira-dev/security-auditor",
+  "repository": "https://github.com/brunopereira-dev/security-auditor",
+  "license": "Apache-2.0",
+  "keywords": ["security", "windows", "audit", "supply-chain", "mcp", "endpoint"]
+}
